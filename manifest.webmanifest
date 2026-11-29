@@ -1,0 +1,17 @@
+{
+  "name": "BADY WIDDY Movies & Series",
+  "short_name": "BADY WIDDY",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#08090c",
+  "theme_color": "#08090c",
+  "description": "Movies na Series za BADY WIDDY",
+  "icons": [
+    {
+      "src": "assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

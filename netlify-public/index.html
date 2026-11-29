@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="sw">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#08090c">
+  <meta name="description" content="BADY WIDDY - Movies na Series">
+  <title>BADY WIDDY | Movies & Series</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <button class="icon-btn menu-btn" id="menuBtn" aria-label="Fungua menyu">☰</button>
+    <a class="brand" href="#" aria-label="Bady Widdy Home">
+      <span class="brand-mark">BW</span><span class="brand-name">BADY <b>WIDDY</b><small>MOVIES & SERIES</small></span>
+    </a>
+    <div class="top-actions">
+      <button class="icon-btn" aria-label="Akaunti" id="profileBtn">♙</button>
+      <button class="icon-btn" aria-label="Tafuta" id="searchBtn">⌕</button>
+    </div>
+  </header>
+
+  <aside class="drawer" id="drawer">
+    <div class="drawer-head"><span class="brand-mark">BW</span><b>BADY WIDDY</b><button id="closeDrawer">×</button></div>
+    <a href="#home">⌂ &nbsp; Home</a><a href="#movies">▦ &nbsp; Movies</a><a href="#series">▣ &nbsp; Series</a><a href="#plans">♧ &nbsp; Vifurushi</a>
+    <p>Karibu BADY WIDDY</p>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+
+  <main id="home">
+    <section class="welcome">
+      <div><span class="eyebrow">BURUDANI BILA KIKOMO</span><h1>Karibu <span>BADY WIDDY</span></h1><p>Chagua movie au series unayoipenda.</p></div>
+      <div class="welcome-art">▶</div>
+    </section>
+
+    <section class="toolbar">
+      <div class="section-heading"><div><span class="eyebrow">CHAGUO LETU</span><h2 id="sectionTitle">Movies Maarufu</h2></div><button class="text-btn" id="viewAll">Tazama zote →</button></div>
+      <div class="filters" id="filters">
+        <button class="filter active" data-filter="all">Zote</button><button class="filter" data-filter="free">Free</button><button class="filter" data-filter="premium">Premium</button><button class="filter" data-filter="action">Action</button><button class="filter" data-filter="drama">Drama</button>
+      </div>
+      <label class="search-wrap" id="searchWrap"><span>⌕</span><input id="searchInput" type="search" placeholder="Tafuta movie au series..."><button id="clearSearch">×</button></label>
+    </section>
+
+    <section class="catalog" id="movies">
+      <div class="movie-grid" id="movieGrid"></div>
+      <p class="empty" id="emptyState" hidden>Hakuna movie iliyopatikana. Jaribu kutafuta jina jingine.</p>
+    </section>
+
+    <section class="feature" id="series">
+      <div><span class="eyebrow">BADY WIDDY ORIGINAL</span><h2>Burudani yako,<br><em>sehemu moja.</em></h2><p>Gundua filamu na series mpya kila wakati.</p><button class="primary-btn" id="browseBtn">Chunguza sasa</button></div>
+      <div class="feature-orb">BW<span>+</span></div>
+    </section>
+    <section class="plans" id="plans"><span class="eyebrow">CHAGUA UNAVYOPENDA</span><h2>Vifurushi</h2><p>Sehemu hii inaweza kuunganishwa na malipo yako baadaye.</p><div class="plan-row"><div><b>FREE</b><small>Maudhui ya bure</small></div><div><b>PREMIUM</b><small>Maudhui ya wanachama</small></div></div></section>
+  </main>
+
+  <nav class="bottom-nav">
+    <a class="nav-item selected" href="#home"><span>⌂</span>Home</a>
+    <a class="nav-item" href="#movies"><span>▦</span>Movies</a>
+    <a class="nav-item" href="#series"><span>▣</span>Series</a>
+    <a class="nav-item" href="#plans"><span>♧</span>Vifurushi</a>
+  </nav>
+  <div class="toast" id="toast"></div>
+  <footer>© <span id="year"></span> BADY WIDDY. Haki zote zimehifadhiwa.</footer>
+  <script src="app.js"></script>
+<!-- WHATSAPP ADMIN -->
+<a href="https://wa.me/255635830585?text=Habari%20Admin%20wa%20BADY%20WIDDY%20MOVIES"
+   target="_blank"
+   rel="noopener"
+   style="position:fixed;right:20px;bottom:85px;z-index:99999;width:58px;height:58px;background:#25D366;color:white;border-radius:50%;display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:30px;">
+  ☎
+</a>
+
+</body>
+</html>

@@ -1,0 +1,10 @@
+node_modules/
+.env
+payments.json
+uploads/
+*.bak
+*.backup
+.DS_Store
+*.backup*
+*.save
+movies.json

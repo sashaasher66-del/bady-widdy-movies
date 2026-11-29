@@ -1,0 +1,272 @@
+
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BADY WIDDY ADMIN</title>
+<style>
+*{box-sizing:border-box}
+body{background:#08090c;color:white;font-family:Arial;padding:15px}
+.container{max-width:550px;margin:25px auto;background:#17191f;padding:22px;border-radius:16px}
+h1,h3{color:#e8b84b;text-align:center}
+input,select,button{width:100%;padding:13px;margin:8px 0;border-radius:8px;border:1px solid #444;font-size:16px}
+button{background:#e8b84b;color:#111;font-weight:bold;border:0}
+button:disabled{opacity:.5}
+#status{color:#e8b84b;overflow-wrap:anywhere}
+.movie-card,.payment-card{background:#252832;padding:14px;margin:14px 0;border-radius:12px;overflow-wrap:anywhere}
+.movie-card img{width:100%;max-height:220px;object-fit:cover;border-radius:8px}
+.movie-title{font-size:19px;font-weight:bold}
+.movie-info,.small{color:#ccc}
+.delete-btn{background:#e53935;color:white}
+.section{border-top:1px solid #444;margin-top:25px;padding-top:15px}
+.approve-btn{background:#36c879}
+.code-result{background:#101820;padding:12px;border:1px dashed #e8b84b;border-radius:8px;color:#e8b84b;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>BADY WIDDY ADMIN</h1>
+
+<div id="login">
+<h3>ADMIN LOGIN</h3>
+<input id="password" type="password" placeholder="Admin Password">
+<button onclick="login()">INGIA</button>
+</div>
+
+<div id="dashboard" hidden>
+<h3>UPLOAD MOVIE</h3>
+<input id="title" placeholder="Jina la Movie">
+<select id="genre">
+<option value="action">Action</option>
+<option value="drama">Drama</option>
+<option value="comedy">Comedy</option>
+</select>
+<select id="badge">
+<option value="free">Free</option>
+<option value="premium">Premium</option>
+</select>
+<label>Chagua Movie</label>
+<input id="movie" type="file" accept="video/*">
+<label>Chagua Poster</label>
+<input id="poster" type="file" accept="image/*">
+<button onclick="uploadMovie()">UPLOAD MOVIE</button>
+
+<p id="status"></p>
+
+<div class="section">
+<h3>MANAGE MOVIES</h3>
+<button onclick="loadMovies()">REFRESH MOVIES</button>
+<div id="movieList"></div>
+</div>
+
+<div class="section">
+<h3>PREMIUM PAYMENTS</h3>
+<p class="small">Bei: TSh 500 kwa kila movie.</p>
+<p class="small">Mixx by Yas Lipa Namba: 45743846</p>
+<p class="small">Namba iliyosajiliwa: 0703830585</p>
+<button onclick="loadPayments()">ANGALIA MALIPO</button>
+<div id="paymentList"></div>
+</div>
+</div>
+</div>
+
+<script>
+let token = "";
+const statusBox = document.getElementById("status");
+
+async function login(){
+ const password=document.getElementById("password").value;
+ if(!password){alert("Weka password.");return}
+ statusBox.textContent="Inaingia...";
+ try{
+  const r=await fetch("/api/login",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({password})
+  });
+  const d=await r.json();
+  if(!r.ok)throw new Error(d.message||"Login imeshindikana");
+  token=d.token;
+  document.getElementById("login").hidden=true;
+  document.getElementById("dashboard").hidden=false;
+  statusBox.textContent="Umeingia kama Admin!";
+  loadMovies();
+  loadPayments();
+ }catch(e){statusBox.textContent=e.message}
+}
+
+async function uploadMovie(){
+ const movie=document.getElementById("movie").files[0];
+ const poster=document.getElementById("poster").files[0];
+ const title=document.getElementById("title").value.trim();
+ if(!title||!movie){statusBox.textContent="Weka jina na chagua movie.";return}
+ const form=new FormData();
+ form.append("title",title);
+ form.append("genre",document.getElementById("genre").value);
+ form.append("badge",document.getElementById("badge").value);
+ form.append("movie",movie);
+ if(poster)form.append("poster",poster);
+ statusBox.textContent="Inapakia movie...";
+ try{
+  const r=await fetch("/api/movies",{
+   method:"POST",
+   headers:{"Authorization":"Bearer "+token},
+   body:form
+  });
+  const d=await r.json();
+  if(!r.ok)throw new Error(d.message||"Upload imeshindikana");
+  statusBox.textContent="Movie imehifadhiwa!";
+  document.getElementById("title").value="";
+  document.getElementById("movie").value="";
+  document.getElementById("poster").value="";
+  loadMovies();
+ }catch(e){statusBox.textContent=e.message}
+}
+
+async function loadMovies(){
+ const list=document.getElementById("movieList");
+ list.textContent="Inapakia...";
+ try{
+  const r=await fetch("/api/movies");
+  if(!r.ok)throw new Error("Imeshindwa kupata movies");
+  const movies=await r.json();
+  list.innerHTML="";
+  if(!movies.length){list.textContent="Hakuna movie bado.";return}
+  movies.forEach(m=>{
+   const box=document.createElement("div");
+   box.className="movie-card";
+   if(m.poster){
+    const img=document.createElement("img");
+    img.src=m.poster;img.alt="Poster";
+    box.appendChild(img);
+   }
+   const title=document.createElement("div");
+   title.className="movie-title";title.textContent=m.title;
+   const info=document.createElement("p");
+   info.className="movie-info";
+   info.textContent="Genre: "+m.genre+" | "+m.badge.toUpperCase();
+   const edit=document.createElement("button");
+   edit.textContent="EDIT MOVIE";
+   edit.onclick=()=>editMovie(m);
+   const del=document.createElement("button");
+   del.textContent="DELETE MOVIE";
+   del.className="delete-btn";
+   del.onclick=()=>deleteMovie(m.id);
+   box.append(title,info,edit,del);
+   list.appendChild(box);
+  });
+ }catch(e){list.textContent=e.message}
+}
+
+async function editMovie(m){
+ const title=prompt("Weka jina jipya:",m.title);
+ if(title===null||!title.trim())return;
+ const genre=prompt("Genre: action, drama au comedy",m.genre);
+ if(genre===null)return;
+ const badge=prompt("Badge: free au premium",m.badge);
+ if(badge===null)return;
+ const g=genre.trim().toLowerCase(),b=badge.trim().toLowerCase();
+ if(!["action","drama","comedy"].includes(g)||!["free","premium"].includes(b)){
+  alert("Genre au badge si sahihi.");return;
+ }
+ try{
+  const r=await fetch("/api/movies/"+encodeURIComponent(m.id),{
+   method:"PUT",
+   headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},
+   body:JSON.stringify({title:title.trim(),genre:g,badge:b})
+  });
+  const d=await r.json();
+  if(!r.ok)throw new Error(d.message||"Edit imeshindikana");
+  alert("Movie imebadilishwa!");
+  loadMovies();
+ }catch(e){alert(e.message)}
+}
+
+async function deleteMovie(id){
+ if(!confirm("Una uhakika unataka kufuta movie hii?"))return;
+ try{
+  const r=await fetch("/api/movies/"+encodeURIComponent(id),{
+   method:"DELETE",
+   headers:{"Authorization":"Bearer "+token}
+  });
+  const d=await r.json();
+  if(!r.ok)throw new Error(d.message||"Delete imeshindikana");
+  alert("Movie imefutwa!");
+  loadMovies();
+ }catch(e){alert(e.message)}
+}
+
+async function loadPayments(){
+ const list=document.getElementById("paymentList");
+ list.textContent="Inapakia malipo...";
+ try{
+  const r=await fetch("/api/payments",{
+   headers:{"Authorization":"Bearer "+token}
+  });
+  const payments=await r.json();
+  if(!r.ok)throw new Error(payments.message||"Imeshindwa kupata malipo");
+  list.innerHTML="";
+  if(!payments.length){
+   list.textContent="Bado hakuna maombi ya malipo.";
+   return;
+  }
+  payments.forEach(p=>{
+   const box=document.createElement("div");
+   box.className="payment-card";
+   const heading=document.createElement("h3");
+   heading.textContent=p.movieTitle||p.title||"Premium Movie";
+   const details=document.createElement("p");
+   details.className="small";
+   details.textContent=
+    "Kiasi: TSh "+(p.amount||500)+
+    "\nSimu: "+(p.customerPhone||"Haijawekwa")+
+    "\nTransaction: "+(p.transactionRef||"Haijawekwa")+
+    "\nHali: "+(p.status||"pending");
+   details.style.whiteSpace="pre-line";
+   box.append(heading,details);
+
+   if(p.status==="pending"){
+    const btn=document.createElement("button");
+    btn.className="approve-btn";
+    btn.textContent="THIBITISHA MALIPO NA TOA CODE";
+    btn.onclick=()=>approvePayment(p.id,btn,box);
+    box.appendChild(btn);
+   }else if(p.status==="approved"||p.status==="redeemed"){
+    const done=document.createElement("p");
+    done.className="small";
+    done.textContent="Malipo yameshathibitishwa.";
+    box.appendChild(done);
+   }
+   list.appendChild(box);
+  });
+ }catch(e){list.textContent=e.message}
+}
+
+async function approvePayment(id,button,box){
+ if(!confirm("Kwanza hakikisha umepokea TSh 500 kwenye Mixx by Yas. Umethibitisha muamala huu?"))return;
+ button.disabled=true;
+ button.textContent="Inathibitisha...";
+ try{
+  const r=await fetch("/api/payments/"+encodeURIComponent(id)+"/approve",{
+   method:"PUT",
+   headers:{"Authorization":"Bearer "+token}
+  });
+  const d=await r.json();
+  if(!r.ok)throw new Error(d.message||"Imeshindwa kutoa code");
+  const result=document.createElement("div");
+  result.className="code-result";
+  result.textContent="UNLOCK CODE: "+(d.code||d.unlockCode||"Angalia majibu ya server");
+  box.appendChild(result);
+  alert("Malipo yameidhinishwa. Mpe mteja code hii.");
+  loadPayments();
+ }catch(e){
+  alert(e.message);
+  button.disabled=false;
+  button.textContent="THIBITISHA MALIPO NA TOA CODE";
+ }
+}
+</script>
+</body>
+</html>
+
