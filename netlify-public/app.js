@@ -298,7 +298,9 @@ function openPlayer(movie) {
   heading.textContent = movie.title;
 
   const video = document.createElement("video");
-  video.src = movie.video;
+  video.src = movie.video.startsWith("http")
+  ? movie.video
+  : "https://bady-widdy-movies.onrender.com" + movie.video;;
   video.controls = true;
   video.autoplay = true;
   video.playsInline = true;
