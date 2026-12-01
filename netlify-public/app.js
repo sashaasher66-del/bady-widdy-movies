@@ -69,7 +69,7 @@ function render() {
 
 async function loadUploadedMovies() {
   try {
-    const response = await fetch("/api/movies");
+    const response = await fetch("https://bady-widdy-movies.onrender.com/api/movies");
     if (!response.ok) throw new Error("Imeshindwa kupata movies");
 
     const uploaded = await response.json();
@@ -197,7 +197,7 @@ function openPaymentInstructions(movie) {
     submitButton.textContent = "INATUMA...";
 
     try {
-      const response = await fetch("/api/payments", {
+      const response = await fetch("https://bady-widdy-movies.onrender.com/api/payments", {
         method: "POST",
         headers: {
           "Content-Type": "application/json"
@@ -237,7 +237,7 @@ function openPaymentInstructions(movie) {
     submitButton.textContent = "INAHakiki...";
 
     try {
-      const response = await fetch("/api/unlock", {
+      const response = await fetch("https://bady-widdy-movies.onrender.com/api/unlock", {
         method: "POST",
         headers: {
           "Content-Type": "application/json"
