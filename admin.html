@@ -258,7 +258,7 @@ async function approvePayment(id,button,box){
   result.className="code-result";
   result.textContent="UNLOCK CODE: "+(d.code||d.unlockCode||"Angalia majibu ya server");
   box.appendChild(result);
-  alert("Malipo yameidhinishwa. Mpe mteja code hii.");
+  alert("Malipo yamethibitishwa! UNLOCK CODE: " + (d.unlockCode || d.code || "HAIJAPATIKANA") + ". Mpe mteja code hii.");
   loadPayments();
  }catch(e){
   alert(e.message);

@@ -275,75 +275,105 @@ function openPaymentInstructions(movie) {
   });
 }
 
-function openPlayer(movie) {
-  if (!movie.video) {
-    toast("Video hii bado haijapakiwa.");
-    return;
-  }
+async function openPlayer(movie) {
+  let videoUrl = movie.video || "";
+  let downloadUrl = "";
 
-  const overlay = document.createElement("div");
-  overlay.style.cssText = `
-    position:fixed;inset:0;background:rgba(0,0,0,.95);
-    z-index:99999;display:flex;align-items:center;
-    justify-content:center;padding:15px;overflow:auto;
-  `;
+  try {
+    // FREE MOVIE: PATA LINK YA MUDA KUTOKA R2
+    if (movie.badge === "free") {
+      const response = await fetch(
+        "https://bady-widdy-movies.onrender.com/api/movies/" +
+        encodeURIComponent(movie.id) +
+        "/stream"
+      );
 
-  const box = document.createElement("div");
-  box.style.cssText = `
-    width:100%;max-width:850px;background:#151515;
-    padding:15px;border-radius:12px;color:white;
-  `;
+      const data = await readResponse(response);
 
-  const heading = document.createElement("h2");
-  heading.textContent = movie.title;
+      if (!data.success || !data.video) {
+        throw new Error("Imeshindwa kupata video.");
+      }
 
-  const video = document.createElement("video");
-  video.src = movie.video.startsWith("http")
-  ? movie.video
-  : "https://bady-widdy-movies.onrender.com" + movie.video;;
-  video.controls = true;
-  video.autoplay = true;
-  video.playsInline = true;
-  video.style.cssText =
-    "width:100%;max-height:65vh;background:black;border-radius:8px";
+      videoUrl = data.video;
+      downloadUrl = data.download || data.video;
+    }
 
-  const close = document.createElement("button");
-  close.textContent = "✕ Funga";
-  close.style.cssText = `
-    margin-top:12px;padding:12px 20px;
-    border:0;border-radius:6px;background:#e50914;
-    color:white;font-size:16px;
-  `;
+    if (!videoUrl) {
+      throw new Error("Video hii bado haijapakiwa.");
+    }
 
-  close.onclick = () => {
-    video.pause();
-    video.removeAttribute("src");
-    video.load();
-    overlay.remove();
-  };
+    const overlay = document.createElement("div");
 
-  if (movie.badge === "free") {
-    const download = document.createElement("a");
-    download.href = movie.video;
-    download.download =
-      (movie.title || "movie").replace(/[^\w-]+/g, "-") + ".mp4";
-    download.textContent = "⬇ PAKUA MOVIE";
-    download.style.cssText = `
-      display:block;text-align:center;margin-top:12px;
-      padding:14px;background:#e50914;color:white;
-      text-decoration:none;border-radius:8px;font-weight:bold;
+    overlay.style.cssText = `
+      position:fixed;inset:0;background:rgba(0,0,0,.95);
+      z-index:99999;display:flex;align-items:center;
+      justify-content:center;padding:15px;overflow:auto;
     `;
-    box.append(heading, video, download, close);
-  } else {
-    box.append(heading, video, close);
+
+    const box = document.createElement("div");
+
+    box.style.cssText = `
+      width:100%;max-width:850px;background:#151515;
+      padding:15px;border-radius:12px;color:white;
+    `;
+
+    const heading = document.createElement("h2");
+    heading.textContent = movie.title;
+
+    const video = document.createElement("video");
+    video.src = videoUrl;
+    video.controls = true;
+    video.autoplay = true;
+    video.playsInline = true;
+
+    video.style.cssText =
+      "width:100%;max-height:65vh;background:black;border-radius:8px";
+
+    const close = document.createElement("button");
+
+    close.textContent = "✕ Funga";
+
+    close.style.cssText = `
+      margin-top:12px;padding:12px 20px;
+      border:0;border-radius:6px;background:#e50914;
+      color:white;font-size:16px;
+    `;
+
+    close.onclick = () => {
+      video.pause();
+      video.removeAttribute("src");
+      video.load();
+      overlay.remove();
+    };
+
+    if (movie.badge === "free") {
+      const download = document.createElement("a");
+
+      download.href = downloadUrl;
+      download.textContent = "⬇ PAKUA MOVIE";
+
+      download.style.cssText = `
+        display:block;text-align:center;margin-top:12px;
+        padding:14px;background:#e50914;color:white;
+        text-decoration:none;border-radius:8px;font-weight:bold;
+      `;
+
+      box.append(heading, video, download, close);
+
+    } else {
+      box.append(heading, video, close);
+    }
+
+    overlay.onclick = e => {
+      if (e.target === overlay) close.click();
+    };
+
+    overlay.append(box);
+    document.body.append(overlay);
+
+  } catch (error) {
+    toast("❌ " + error.message);
   }
-
-  overlay.onclick = e => {
-    if (e.target === overlay) close.click();
-  };
-
-  overlay.append(box);
-  document.body.append(overlay);
 }
 
 function toast(msg) {
