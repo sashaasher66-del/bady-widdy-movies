@@ -23,7 +23,7 @@ exports.handler = async () => {
       body: JSON.stringify(data)
     };
   } catch (error) {
-    console.error("Live TV error:", error);
+    console.error("Live TV error:", error.message, error.details, error.hint);
 
     return {
       statusCode: 500,
