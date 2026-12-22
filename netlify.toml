@@ -6,3 +6,8 @@
   from = "/api/movies"
   to = "/.netlify/functions/movies"
   status = 200
+
+[[redirects]]
+  from = "/api/live-channels"
+  to = "/.netlify/functions/live-channels"
+  status = 200
